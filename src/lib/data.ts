@@ -1,0 +1,106 @@
+import { subHours, format } from 'date-fns';
+
+export type ParameterData = {
+  ph: number;
+  turbidity: number;
+  tds: number;
+  temperature: number;
+  waterLevel: number;
+  phTrend: 'up' | 'down' | 'stable';
+  turbidityTrend: 'up' | 'down' | 'stable';
+  tdsTrend: 'up' | 'down' | 'stable';
+  temperatureTrend: 'up' | 'down' | 'stable';
+};
+
+export const WATER_QUALITY_THRESHOLDS = {
+  ph: { min: 6.5, max: 8.5 },
+  turbidity: { max: 5 },
+  tds: { max: 500 },
+};
+
+// Generates a single point of somewhat realistic data
+export const getRealtimeData = (): ParameterData => {
+  const now = new Date();
+  // Fluctuate values based on time to simulate daily cycles
+  const hour = now.getHours();
+  const minute = now.getMinutes();
+  const timeFactor = hour + minute / 60;
+
+  const ph = 7.5 + Math.sin(timeFactor * (Math.PI / 12)) * 0.5; // Sin wave over 24h
+  const turbidity = 2.5 + Math.cos(timeFactor * (Math.PI / 6)) * 2; // Cos wave peaking twice a day
+  const tds = 300 + Math.sin(timeFactor * (Math.PI / 24)) * 50;
+  const temperature = 22 + Math.cos(timeFactor * (Math.PI / 12)) * 3;
+  const waterLevel = 0.65 + Math.sin(timeFactor * (Math.PI / 8)) * 0.2; // Simulates usage
+
+  // Simple trend logic
+  const prevTimeFactor = hour + (minute - 1) / 60;
+  const prevPh = 7.5 + Math.sin(prevTimeFactor * (Math.PI / 12)) * 0.5;
+
+  return {
+    ph,
+    turbidity: Math.max(0.1, turbidity), // Ensure non-negative
+    tds,
+    temperature,
+    waterLevel: Math.max(0.05, Math.min(0.95, waterLevel)), // Clamp between 5% and 95%
+    phTrend: ph > prevPh ? 'up' : 'down',
+    turbidityTrend: Math.random() > 0.5 ? 'up' : 'down',
+    tdsTrend: Math.random() > 0.5 ? 'stable' : 'up',
+    temperatureTrend: Math.random() > 0.5 ? 'down' : 'stable',
+  };
+};
+
+export type ChartDataPoint = {
+  time: string;
+  pH: number;
+  Turbidity: number;
+  TDS: number;
+};
+
+// Generates data for the last 24 hours
+export const getChartData = (): ChartDataPoint[] => {
+  const data: ChartDataPoint[] = [];
+  const now = new Date();
+  for (let i = 24; i >= 0; i--) {
+    const date = subHours(now, i);
+    const timeFactor = date.getHours() + date.getMinutes() / 60;
+    
+    data.push({
+      time: format(date, 'HH:00'),
+      pH: 7.5 + Math.sin(timeFactor * (Math.PI / 12)) * 0.5 + (Math.random() - 0.5) * 0.2,
+      Turbidity: Math.max(0.2, 2.5 + Math.cos(timeFactor * (Math.PI / 6)) * 2 + (Math.random() - 0.5) * 0.5),
+      TDS: 300 + Math.sin(timeFactor * (Math.PI / 24)) * 50 + (Math.random() - 0.5) * 20,
+    });
+  }
+  return data;
+};
+
+export const HistoricalData = (() => {
+    const data = [];
+    const now = new Date();
+    for (let i = 10; i >= 0; i--) {
+        const timestamp = subHours(now, i * 6).toISOString(); // every 6 hours
+        const timeFactor = new Date(timestamp).getHours();
+        data.push({
+            timestamp,
+            ph: 7.5 + Math.sin(timeFactor * (Math.PI / 12)) * (0.5 + i * 0.02), // pH slowly drifting
+            turbidity: Math.max(0.2, 2.5 + Math.cos(timeFactor * (Math.PI / 6)) * 2 + (i*0.1)), // Turbidity slightly increasing
+            tds: 300 + Math.sin(timeFactor * (Math.PI / 24)) * 50,
+            temperature: 22 + Math.cos(timeFactor * (Math.PI / 12)) * 3,
+        });
+    }
+    return data;
+})();
+
+export type SystemData = {
+    temperature: number;
+    flowRate: number;
+    pressure: number;
+    pumpActivity: string;
+};
+
+export const getSystemData = (): SystemData => ({
+    temperature: 45.5,
+    flowRate: 50.2,
+    pressure: 3.5,
+    pumpActivity: "Pump operating at 90% capacity. Minor vibrations detected in last cycle.",
+});
