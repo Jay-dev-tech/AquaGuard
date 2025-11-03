@@ -5,15 +5,14 @@ import { predictWaterIssues, type PredictWaterIssuesInput, type PredictWaterIssu
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Skeleton } from '../ui/skeleton';
-import { AlertCircle, CheckCircle, Lightbulb } from 'lucide-react';
+import { AlertCircle, CheckCircle, Lightbulb, BotMessageSquare } from 'lucide-react';
 import { Badge } from '../ui/badge';
 
 interface PredictiveMaintenanceWaterProps {
-    icon: ElementType;
     historicalData: PredictWaterIssuesInput['historicalData'];
 }
 
-export const PredictiveMaintenanceWater: FC<PredictiveMaintenanceWaterProps> = ({ icon: Icon, historicalData }) => {
+export const PredictiveMaintenanceWater: FC<PredictiveMaintenanceWaterProps> = ({ historicalData }) => {
     const [prediction, setPrediction] = useState<PredictWaterIssuesOutput | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -40,7 +39,7 @@ export const PredictiveMaintenanceWater: FC<PredictiveMaintenanceWaterProps> = (
                 <div className="flex items-start justify-between">
                     <div>
                         <CardTitle className="flex items-center gap-2">
-                            <Icon className="h-6 w-6 text-primary" />
+                            <BotMessageSquare className="h-6 w-6 text-primary" />
                             AI Water Quality Prediction
                         </CardTitle>
                         <CardDescription>Potential issues based on historical data.</CardDescription>

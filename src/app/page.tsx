@@ -15,8 +15,6 @@ import {
   FlaskConical,
   ShieldCheck,
   ShieldAlert,
-  BotMessageSquare,
-  Settings2,
   BellRing,
 } from "lucide-react";
 import { QualityStatus } from "@/components/dashboard/quality-status";
@@ -89,11 +87,9 @@ export default function Home() {
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <PredictiveMaintenanceWater
-              icon={BotMessageSquare}
               historicalData={HistoricalData}
             />
             <PredictiveMaintenanceSystem
-              icon={Settings2}
               systemData={systemData}
             />
           </div>

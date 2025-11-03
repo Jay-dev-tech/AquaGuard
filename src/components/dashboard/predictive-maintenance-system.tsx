@@ -5,13 +5,13 @@ import { proactiveSystemMaintenance, type ProactiveSystemMaintenanceInput, type 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Skeleton } from '../ui/skeleton';
 import { Progress } from '../ui/progress';
+import { Settings2 } from 'lucide-react';
 
 interface PredictiveMaintenanceSystemProps {
-    icon: ElementType;
     systemData: ProactiveSystemMaintenanceInput;
 }
 
-export const PredictiveMaintenanceSystem: FC<PredictiveMaintenanceSystemProps> = ({ icon: Icon, systemData }) => {
+export const PredictiveMaintenanceSystem: FC<PredictiveMaintenanceSystemProps> = ({ systemData }) => {
     const [prediction, setPrediction] = useState<ProactiveSystemMaintenanceOutput | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -38,7 +38,7 @@ export const PredictiveMaintenanceSystem: FC<PredictiveMaintenanceSystemProps> =
                 <div className="flex items-start justify-between">
                     <div>
                         <CardTitle className="flex items-center gap-2">
-                            <Icon className="h-6 w-6 text-primary" />
+                            <Settings2 className="h-6 w-6 text-primary" />
                             AI System Maintenance
                         </CardTitle>
                         <CardDescription>Proactive analysis of system components.</CardDescription>
