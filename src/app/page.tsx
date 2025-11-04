@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { onValue, ref } from 'firebase/database';
 import { database } from '@/lib/firebase';
 import { Header } from "@/components/header";
@@ -27,13 +28,21 @@ import {
 } from "lucide-react";
 import { QualityStatus } from "@/components/dashboard/quality-status";
 import { QualityChart } from "@/components/dashboard/quality-chart";
-import { WaterTank3D } from "@/components/dashboard/water-tank-3d";
 import { PredictiveMaintenanceWater } from "@/components/dashboard/predictive-maintenance-water";
 import { PredictiveMaintenanceSystem } from "@/components/dashboard/predictive-maintenance-system";
 import { SmsAlertsCard } from "@/components/dashboard/sms-alerts-card";
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+
+const WaterTank3D = dynamic(
+  () => import('@/components/dashboard/water-tank-3d').then(mod => mod.WaterTank3D),
+  { 
+    ssr: false,
+    loading: () => <Skeleton className="h-[430px]" />
+  }
+);
+
 
 export default function Home() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
