@@ -34,6 +34,7 @@ import { SmsAlertsCard } from "@/components/dashboard/sms-alerts-card";
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 const WaterTank3D = dynamic(
   () => import('@/components/dashboard/water-tank-3d').then(mod => mod.WaterTank3D),
@@ -46,11 +47,20 @@ const WaterTank3D = dynamic(
 
 export default function DashboardPage({ params }: { params: { communityId: string } }) {
   const { communityId } = params;
+  const { toast } = useToast();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [realtimeData, setRealtimeData] = useState<ParameterData>(generateInitialData());
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const isMobile = useIsMobile();
   const systemData = getSystemData();
+
+  useEffect(() => {
+    const communityName = communityId.replace('-', ' ');
+    toast({
+      title: `Switched to ${communityName.charAt(0).toUpperCase() + communityName.slice(1)}`,
+      description: `Now viewing live data for ${communityName}.`,
+    });
+  }, [communityId, toast]);
 
   useEffect(() => {
     // Reset data when communityId changes to avoid showing old data
