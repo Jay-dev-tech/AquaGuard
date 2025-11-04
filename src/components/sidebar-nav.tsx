@@ -7,12 +7,14 @@ import {
   Home,
   Settings,
   Users,
-  ChevronDown
+  ChevronDown,
+  Plus
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { usePathname } from "next/navigation";
+import { Button } from "./ui/button";
 
 
 export function SidebarNav({ isCollapsed }: { isCollapsed?: boolean }) {
@@ -92,9 +94,15 @@ export function SidebarNav({ isCollapsed }: { isCollapsed?: boolean }) {
                     <Link href="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
                         <span>Community 1</span>
                     </Link>
-                    <Link href="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
-                        <span>Community 2</span>
-                    </Link>
+                    <div className="flex items-center justify-between gap-1 rounded-lg pr-2 text-muted-foreground transition-all hover:text-primary">
+                        <Link href="#" className="flex flex-1 items-center gap-3 rounded-lg px-3 py-2">
+                            <span>Community 2</span>
+                        </Link>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full">
+                            <Plus className="h-4 w-4" />
+                            <span className="sr-only">Add community</span>
+                        </Button>
+                    </div>
                 </CollapsibleContent>
             </Collapsible>
         </React.Fragment>
