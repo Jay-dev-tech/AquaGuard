@@ -62,6 +62,20 @@ const generateNewDataPoint = (): ParameterData => {
   };
 };
 
+export const generateInitialData = (): ParameterData => {
+    return {
+        ph: 0,
+        turbidity: 0,
+        tds: 0,
+        temperature: 0,
+        waterLevel: 0,
+        phTrend: 'stable',
+        turbidityTrend: 'stable',
+        tdsTrend: 'stable',
+        temperatureTrend: 'stable',
+    }
+}
+
 // Writes a new data point to Firebase
 export const writeRealtimeData = () => {
     const newData = generateNewDataPoint();

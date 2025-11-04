@@ -15,6 +15,7 @@ import {
   type ParameterData,
   type ChartDataPoint,
   writeRealtimeData,
+  generateInitialData,
 } from "@/lib/data";
 import {
   Droplets,
@@ -37,7 +38,8 @@ import { cn } from '@/lib/utils';
 
 export default function Home() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [realtimeData, setRealtimeData] = useState<ParameterData | null>(null);
+  const [realtimeData, setRealtimeData] = useState<ParameterData>(generateInitialData());
+  const [loading, setLoading] = useState(true);
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const isMobile = useIsMobile();
   const systemData = getSystemData();
@@ -55,6 +57,7 @@ export default function Home() {
         // First time run, write initial data
         writeRealtimeData();
       }
+      setLoading(false);
     });
 
     // Simulate an ESP32 device sending data every 5 seconds
@@ -69,12 +72,11 @@ export default function Home() {
     };
   }, []);
 
-  const isSafe = realtimeData
-    ? realtimeData.ph >= WATER_QUALITY_THRESHOLDS.ph.min &&
-      realtimeData.ph <= WATER_QUALITY_THRESHOLDS.ph.max &&
-      realtimeData.turbidity <= WATER_QUALITY_THRESHOLDS.turbidity.max &&
-      realtimeData.tds <= WATER_QUALITY_THRESHOLDS.tds.max
-    : false;
+  const isSafe =
+    realtimeData.ph >= WATER_QUALITY_THRESHOLDS.ph.min &&
+    realtimeData.ph <= WATER_QUALITY_THRESHOLDS.ph.max &&
+    realtimeData.turbidity <= WATER_QUALITY_THRESHOLDS.turbidity.max &&
+    realtimeData.tds <= WATER_QUALITY_THRESHOLDS.tds.max;
   
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -91,8 +93,16 @@ export default function Home() {
       )}>
         <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
-            {realtimeData ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {loading ? (
+              <>
+                  <Skeleton className="h-[125px] w-full rounded-lg" />
+                  <Skeleton className="h-[125px] w-full rounded-lg" />
+                  <Skeleton className="h-[125px] w-full rounded-lg" />
+                  <Skeleton className="h-[125px] w-full rounded-lg" />
+                  <Skeleton className="h-[125px] w-full rounded-lg sm:col-span-2 lg:col-span-1 xl:col-span-1" />
+              </>
+            ) : (
               <>
                 <ParameterCard
                   title="pH Level"
@@ -125,16 +135,9 @@ export default function Home() {
                 <QualityStatus
                   isSafe={isSafe}
                   icon={isSafe ? ShieldCheck : ShieldAlert}
+                  className="sm:col-span-2 lg:col-span-1 xl:col-span-1"
                 />
               </>
-            ) : (
-                <>
-                    <Skeleton className="h-[125px] w-full rounded-lg" />
-                    <Skeleton className="h-[125px] w-full rounded-lg" />
-                    <Skeleton className="h-[125px] w-full rounded-lg" />
-                    <Skeleton className="h-[125px] w-full rounded-lg" />
-                    <Skeleton className="h-[125px] w-full rounded-lg" />
-                </>
             )}
           </div>
 

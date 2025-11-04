@@ -6,15 +6,17 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { cn } from '@/lib/utils';
 
 interface QualityStatusProps {
   isSafe: boolean;
   icon: ElementType;
+  className?: string;
 }
 
-export const QualityStatus: FC<QualityStatusProps> = ({ isSafe, icon: Icon }) => {
+export const QualityStatus: FC<QualityStatusProps> = ({ isSafe, icon: Icon, className }) => {
   return (
-    <Card className="flex flex-col">
+    <Card className={cn("flex flex-col", className)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">Quality Status</CardTitle>
         <Icon className={`h-5 w-5 ${isSafe ? 'text-accent' : 'text-destructive'}`} />
