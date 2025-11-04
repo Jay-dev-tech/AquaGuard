@@ -8,10 +8,12 @@ import {
   Settings,
   Users,
   ChevronDown,
-  Plus
+  Plus,
+  History,
+  FileText
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "./ui/tooltip";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { usePathname } from "next/navigation";
 import { Button } from "./ui/button";
@@ -122,6 +124,14 @@ export function SidebarNav({ isCollapsed }: { isCollapsed?: boolean }) {
                             <span className="sr-only">Add community</span>
                         </Button>
                     </div>
+                    <Link href="#" className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary", pathname === '/history' && 'text-primary bg-primary/10')}>
+                        <History className="h-4 w-4" />
+                        <span>History</span>
+                    </Link>
+                     <Link href="#" className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary", pathname === '/report' && 'text-primary bg-primary/10')}>
+                        <FileText className="h-4 w-4" />
+                        <span>Report</span>
+                    </Link>
                 </CollapsibleContent>
             </Collapsible>
         </React.Fragment>
