@@ -21,6 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Header } from '@/components/header';
 import { Sidebar } from '@/components/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 
 const firebaseFormSchema = z.object({
   apiKey: z.string().min(1, { message: 'API Key is required.' }),
@@ -83,11 +84,16 @@ export default function SettingsPage() {
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
+  
+  const sidebarIsActuallyCollapsed = isSidebarCollapsed || isMobile;
 
   return (
     <div className="flex min-h-screen w-full bg-background/60">
-      <Sidebar isCollapsed={isSidebarCollapsed || isMobile} />
-      <div className="flex flex-1 flex-col">
+      <Sidebar isCollapsed={sidebarIsActuallyCollapsed} />
+      <div className={cn(
+        "flex flex-1 flex-col transition-all duration-300 ease-in-out",
+        !sidebarIsActuallyCollapsed ? "md:ml-64" : "md:ml-16"
+      )}>
         <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="max-w-4xl mx-auto space-y-8">

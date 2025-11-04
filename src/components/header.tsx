@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   Menu,
   CircleUser,
@@ -35,11 +34,11 @@ export function Header({ toggleSidebar }: { toggleSidebar?: () => void }) {
               <span className="sr-only">Toggle navigation menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left">
-            <nav className="grid gap-6 text-lg font-medium">
+          <SheetContent side="left" className="flex flex-col">
+            <nav className="grid gap-2 text-base font-medium">
               <Link
                 href="#"
-                className="flex items-center gap-2 text-lg font-semibold text-primary"
+                className="flex items-center gap-2 text-lg font-semibold text-primary mb-4"
               >
                 <Icons.logo className="h-6 w-6" />
                 <span>AquaGuard AI</span>
@@ -82,7 +81,7 @@ export function Header({ toggleSidebar }: { toggleSidebar?: () => void }) {
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Settings</DropdownMenuItem>
+            <Link href="/settings"><DropdownMenuItem>Settings</DropdownMenuItem></Link>
             <DropdownMenuItem>Support</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem>Logout</DropdownMenuItem>

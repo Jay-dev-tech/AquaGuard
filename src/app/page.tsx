@@ -32,11 +32,14 @@ import { PredictiveMaintenanceWater } from "@/components/dashboard/predictive-ma
 import { PredictiveMaintenanceSystem } from "@/components/dashboard/predictive-maintenance-system";
 import { SmsAlertsCard } from "@/components/dashboard/sms-alerts-card";
 import { Skeleton } from '@/components/ui/skeleton';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 
 export default function Home() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [realtimeData, setRealtimeData] = useState<ParameterData | null>(null);
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
+  const isMobile = useIsMobile();
   const systemData = getSystemData();
 
   useEffect(() => {
@@ -49,7 +52,8 @@ export default function Home() {
       if (snapshot.exists()) {
         setRealtimeData(snapshot.val());
       } else {
-        console.log("No data available");
+        // First time run, write initial data
+        writeRealtimeData();
       }
     });
 
@@ -75,11 +79,16 @@ export default function Home() {
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
+  
+  const sidebarIsActuallyCollapsed = isSidebarCollapsed || isMobile;
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
-      <Sidebar isCollapsed={isSidebarCollapsed} />
-      <div className="flex flex-1 flex-col">
+      <Sidebar isCollapsed={sidebarIsActuallyCollapsed} />
+      <div className={cn(
+        "flex flex-1 flex-col transition-all duration-300 ease-in-out",
+        !sidebarIsActuallyCollapsed ? "md:ml-64" : "md:ml-16"
+      )}>
         <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
@@ -153,4 +162,3 @@ export default function Home() {
     </div>
   );
 }
-

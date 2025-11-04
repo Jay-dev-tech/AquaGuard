@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, type FC, type ElementType } from 'react';
+import { useState, useEffect, type FC, useMemo } from 'react';
 import { predictWaterIssues, type PredictWaterIssuesInput, type PredictWaterIssuesOutput } from '@/ai/flows/predict-water-issues';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
@@ -17,11 +17,13 @@ export const PredictiveMaintenanceWater: FC<PredictiveMaintenanceWaterProps> = (
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const memoizedHistoricalData = useMemo(() => ({ historicalData }), [historicalData]);
+
     useEffect(() => {
         const getPrediction = async () => {
             try {
                 setLoading(true);
-                const result = await predictWaterIssues({ historicalData });
+                const result = await predictWaterIssues(memoizedHistoricalData);
                 setPrediction(result);
             } catch (e) {
                 setError('Failed to get prediction from AI.');
@@ -31,8 +33,7 @@ export const PredictiveMaintenanceWater: FC<PredictiveMaintenanceWaterProps> = (
             }
         };
         getPrediction();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [memoizedHistoricalData]);
 
     return (
         <Card>
@@ -49,19 +50,19 @@ export const PredictiveMaintenanceWater: FC<PredictiveMaintenanceWaterProps> = (
             </CardHeader>
             <CardContent>
                 {loading && (
-                    <div className="space-y-4">
+                    <div className="space-y-4 pt-2">
                         <Skeleton className="h-10 w-full" />
                         <Skeleton className="h-10 w-full" />
                         <Skeleton className="h-10 w-full" />
                     </div>
                 )}
-                {error && <p className="text-destructive">{error}</p>}
+                {error && <p className="text-destructive pt-2">{error}</p>}
                 {!loading && !error && prediction && (
                     <Accordion type="single" collapsible className="w-full" defaultValue={prediction.predictedIssues.length > 0 ? 'item-0' : undefined}>
                         {prediction.predictedIssues.length > 0 ? prediction.predictedIssues.map((item, index) => (
                             <AccordionItem key={index} value={`item-${index}`}>
                                 <AccordionTrigger>
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
                                         <AlertCircle className="h-5 w-5 text-destructive" />
                                         <span>{item.issue}</span>
                                         <Badge variant="outline">Conf: {(item.confidence * 100).toFixed(0)}%</Badge>

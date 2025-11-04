@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, type FC, type ElementType } from 'react';
+import { useState, useEffect, type FC, useMemo } from 'react';
 import { proactiveSystemMaintenance, type ProactiveSystemMaintenanceInput, type ProactiveSystemMaintenanceOutput } from '@/ai/flows/proactive-system-maintenance';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Skeleton } from '../ui/skeleton';
@@ -15,12 +15,15 @@ export const PredictiveMaintenanceSystem: FC<PredictiveMaintenanceSystemProps> =
     const [prediction, setPrediction] = useState<ProactiveSystemMaintenanceOutput | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    
+    const memoizedSystemData = useMemo(() => systemData, [systemData]);
 
     useEffect(() => {
         const getPrediction = async () => {
+            if (!memoizedSystemData) return;
             try {
                 setLoading(true);
-                const result = await proactiveSystemMaintenance(systemData);
+                const result = await proactiveSystemMaintenance(memoizedSystemData);
                 setPrediction(result);
             } catch (e) {
                 setError('Failed to get prediction from AI.');
@@ -30,8 +33,7 @@ export const PredictiveMaintenanceSystem: FC<PredictiveMaintenanceSystemProps> =
             }
         };
         getPrediction();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [memoizedSystemData]);
 
     return (
         <Card>
@@ -48,14 +50,14 @@ export const PredictiveMaintenanceSystem: FC<PredictiveMaintenanceSystemProps> =
             </CardHeader>
             <CardContent>
                 {loading && (
-                     <div className="space-y-4">
+                     <div className="space-y-4 pt-2">
                         <Skeleton className="h-6 w-3/4" />
                         <Skeleton className="h-4 w-1/2" />
                         <Skeleton className="h-4 w-full" />
                         <Skeleton className="h-4 w-full" />
                     </div>
                 )}
-                {error && <p className="text-destructive">{error}</p>}
+                {error && <p className="text-destructive pt-2">{error}</p>}
                 {!loading && !error && prediction && (
                     <div className="space-y-4">
                         <div className="space-y-2">
