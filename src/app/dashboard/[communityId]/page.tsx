@@ -45,12 +45,12 @@ const WaterTank3D = dynamic(
 );
 
 
-export default function DashboardPage({ params }: { params: { communityId: string } }) {
-  const { communityId } = params;
+export default function DashboardPage({ params: { communityId } }: { params: { communityId: string } }) {
   const { toast } = useToast();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [realtimeData, setRealtimeData] = useState<ParameterData>(generateInitialData());
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
+  const [isLive, setIsLive] = useState(false);
   const isMobile = useIsMobile();
   const systemData = getSystemData();
 
@@ -66,15 +66,18 @@ export default function DashboardPage({ params }: { params: { communityId: strin
     // Reset data when communityId changes to avoid showing old data
     setRealtimeData(generateInitialData());
     setChartData(getChartData(communityId));
+    setIsLive(false);
 
     // Set up a listener to the specific community's data in Firebase
     const realtimeDataRef = ref(database, `communities/${communityId}/realtime-data`);
     const unsubscribe = onValue(realtimeDataRef, (snapshot) => {
       if (snapshot.exists()) {
         setRealtimeData(snapshot.val());
+        setIsLive(true);
       } else {
         // If no data exists for this community, set to initial state
         setRealtimeData(generateInitialData());
+        setIsLive(false);
       }
     });
 
@@ -103,7 +106,7 @@ export default function DashboardPage({ params }: { params: { communityId: strin
         "flex flex-1 flex-col transition-all duration-300 ease-in-out",
         !sidebarIsActuallyCollapsed ? "md:ml-64" : "md:ml-16"
       )}>
-        <Header toggleSidebar={toggleSidebar} />
+        <Header toggleSidebar={toggleSidebar} communityId={communityId} isLive={isLive} />
         <main className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               <ParameterCard

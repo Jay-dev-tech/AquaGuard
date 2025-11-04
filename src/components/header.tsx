@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import {
   Menu,
@@ -23,7 +24,13 @@ import { Input } from "./ui/input";
 
 const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
 
-export function Header({ toggleSidebar }: { toggleSidebar?: () => void }) {
+function formatCommunityName(id: string) {
+  if (!id) return 'Dashboard';
+  return id.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
+}
+
+
+export function Header({ toggleSidebar, communityId, isLive }: { toggleSidebar?: () => void, communityId?: string, isLive?: boolean }) {
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30">
       <div className="flex items-center gap-2">
@@ -56,7 +63,20 @@ export function Header({ toggleSidebar }: { toggleSidebar?: () => void }) {
       </div>
       
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
-        <h1 className="flex-1 text-xl font-semibold hidden sm:block">Dashboard</h1>
+        <div className="flex-1 items-center gap-3 hidden sm:flex">
+          <h1 className="text-xl font-semibold">
+            {communityId ? formatCommunityName(communityId) : 'Dashboard'}
+          </h1>
+          {isLive && (
+            <div className="flex items-center gap-2 ml-2">
+              <span className="relative flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+              </span>
+              <span className="text-sm font-medium text-green-500">Live</span>
+            </div>
+          )}
+        </div>
         <div className="relative ml-auto flex-1 sm:grow-0">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
