@@ -83,153 +83,157 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="flex min-h-screen w-full bg-muted/40">
       <Sidebar isCollapsed={isSidebarCollapsed} />
       <div className="flex flex-1 flex-col">
         <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-            <div className="space-y-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Firebase Configuration</CardTitle>
-                        <CardDescription>
-                            Enter the configuration details for your Firebase Realtime Database.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Form {...firebaseForm}>
-                            <form onSubmit={firebaseForm.handleSubmit(onFirebaseSubmit)} className="space-y-4">
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                    <FormField
-                                        control={firebaseForm.control}
-                                        name="apiKey"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>API Key</FormLabel>
-                                                <FormControl>
-                                                    <Input placeholder="Enter your API key" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={firebaseForm.control}
-                                        name="authDomain"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Auth Domain</FormLabel>
-                                                <FormControl>
-                                                    <Input placeholder="your-project-id.firebaseapp.com" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={firebaseForm.control}
-                                        name="databaseURL"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Database URL</FormLabel>
-                                                <FormControl>
-                                                    <Input placeholder="https://your-project-id.firebaseio.com" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={firebaseForm.control}
-                                        name="projectId"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Project ID</FormLabel>
-                                                <FormControl>
-                                                    <Input placeholder="your-project-id" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={firebaseForm.control}
-                                        name="storageBucket"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Storage Bucket</FormLabel>
-                                                <FormControl>
-                                                    <Input placeholder="your-project-id.appspot.com" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={firebaseForm.control}
-                                        name="messagingSenderId"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Messaging Sender ID</FormLabel>
-                                                <FormControl>
-                                                    <Input placeholder="Your sender ID" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={firebaseForm.control}
-                                        name="appId"
-                                        render={({ field }) => (
-                                            <FormItem className="md:col-span-2">
-                                                <FormLabel>App ID</FormLabel>
-                                                <FormControl>
-                                                    <Input placeholder="Your app ID" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                </div>
-                                <Button type="submit">Save Firebase Settings</Button>
-                            </form>
-                        </Form>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Device API Configuration</CardTitle>
-                        <CardDescription>
-                            Enter the API endpoint for your ESP32 device.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Form {...deviceApiForm}>
-                            <form onSubmit={deviceApiForm.handleSubmit(onDeviceApiSubmit)} className="space-y-4">
+          <div className="max-w-4xl mx-auto space-y-8">
+            <div>
+                <h1 className="text-2xl font-bold">Settings</h1>
+                <p className="text-muted-foreground">Manage your application and device configurations.</p>
+            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Firebase Configuration</CardTitle>
+                    <CardDescription>
+                        Enter the configuration details for your Firebase project.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Form {...firebaseForm}>
+                        <form onSubmit={firebaseForm.handleSubmit(onFirebaseSubmit)} className="space-y-4">
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <FormField
-                                    control={deviceApiForm.control}
-                                    name="apiUrl"
+                                    control={firebaseForm.control}
+                                    name="apiKey"
                                     render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>API Endpoint URL</FormLabel>
+                                        <FormItem className="md:col-span-2">
+                                            <FormLabel>API Key</FormLabel>
                                             <FormControl>
-                                                <Input placeholder="http://<your-esp32-ip>/api" {...field} />
+                                                <Input placeholder="Enter your API key" {...field} />
                                             </FormControl>
-                                            <FormDescription>
-                                                This is the endpoint the application will use to communicate with your device.
-                                            </FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )}
                                 />
-                                <Button type="submit">Save Device API Settings</Button>
-                            </form>
-                        </Form>
-                    </CardContent>
-                </Card>
-            </div>
+                                <FormField
+                                    control={firebaseForm.control}
+                                    name="authDomain"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Auth Domain</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="your-project-id.firebaseapp.com" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={firebaseForm.control}
+                                    name="projectId"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Project ID</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="your-project-id" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={firebaseForm.control}
+                                    name="databaseURL"
+                                    render={({ field }) => (
+                                        <FormItem className="md:col-span-2">
+                                            <FormLabel>Database URL</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="https://your-project-id.firebaseio.com" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={firebaseForm.control}
+                                    name="storageBucket"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Storage Bucket</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="your-project-id.appspot.com" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={firebaseForm.control}
+                                    name="messagingSenderId"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Messaging Sender ID</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="Your sender ID" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={firebaseForm.control}
+                                    name="appId"
+                                    render={({ field }) => (
+                                        <FormItem className="md:col-span-2">
+                                            <FormLabel>App ID</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="Your app ID" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                            <Button type="submit">Save Firebase Settings</Button>
+                        </form>
+                    </Form>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Device API Configuration</CardTitle>
+                    <CardDescription>
+                        Enter the API endpoint for your ESP32 device.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Form {...deviceApiForm}>
+                        <form onSubmit={deviceApiForm.handleSubmit(onDeviceApiSubmit)} className="space-y-4">
+                            <FormField
+                                control={deviceApiForm.control}
+                                name="apiUrl"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>API Endpoint URL</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="http://<your-esp32-ip>/api" {...field} />
+                                        </FormControl>
+                                        <FormDescription>
+                                            This is the endpoint the application will use to communicate with your device.
+                                        </FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <Button type="submit">Save Device API Settings</Button>
+                        </form>
+                    </Form>
+                </CardContent>
+            </Card>
+          </div>
         </main>
       </div>
     </div>

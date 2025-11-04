@@ -43,7 +43,7 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
     const tankMaterial = new THREE.MeshStandardMaterial({
       color: 0xcccccc,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.2,
       side: THREE.DoubleSide,
       metalness: 0.1,
       roughness: 0.1,
@@ -54,9 +54,9 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
     // Water geometry
     const waterGeometry = new THREE.CylinderGeometry(tankRadius * 0.98, tankRadius * 0.98, tankHeight, 64);
     const waterMaterial = new THREE.MeshStandardMaterial({
-      color: 0x3F51B5,
+      color: 0x1E88E5, // A nice blue
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.85,
       metalness: 0.1,
       roughness: 0.2,
     });
@@ -149,7 +149,7 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
         <CardTitle>Tank Water Level</CardTitle>
         <CardDescription>Real-time 3D visualization.</CardDescription>
       </CardHeader>
-      <CardContent className="relative flex-1 min-h-[250px]">
+      <CardContent className="relative flex-1 min-h-[250px] md:min-h-[350px]">
         <div ref={mountRef} className="absolute inset-0" />
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 px-4 py-2 rounded-lg backdrop-blur-sm border shadow-sm">
             <div className="text-center font-bold text-2xl text-primary">

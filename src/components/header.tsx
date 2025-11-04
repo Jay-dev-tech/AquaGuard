@@ -3,6 +3,7 @@ import Image from "next/image";
 import {
   Menu,
   CircleUser,
+  Search,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,42 +20,52 @@ import { SidebarNav } from "./sidebar-nav";
 import { Icons } from "./icons";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Input } from "./ui/input";
 
 const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
 
 export function Header({ toggleSidebar }: { toggleSidebar?: () => void }) {
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30">
-      <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
+    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30">
+      <div className="flex items-center gap-2">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" className="shrink-0 md:hidden">
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">Toggle navigation menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left">
+            <nav className="grid gap-6 text-lg font-medium">
+              <Link
+                href="#"
+                className="flex items-center gap-2 text-lg font-semibold text-primary"
+              >
+                <Icons.logo className="h-6 w-6" />
+                <span>AquaGuard AI</span>
+              </Link>
+              <SidebarNav />
+            </nav>
+          </SheetContent>
+        </Sheet>
         {toggleSidebar && (
-             <Button variant="outline" size="icon" className="shrink-0" onClick={toggleSidebar}>
+             <Button variant="ghost" size="icon" className="shrink-0 hidden md:flex" onClick={toggleSidebar}>
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Toggle navigation menu</span>
             </Button>
         )}
-      </nav>
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="shrink-0 md:hidden">
-            <Menu className="h-5 w-5" />
-            <span className="sr-only">Toggle navigation menu</span>
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left">
-          <nav className="grid gap-6 text-lg font-medium">
-            <Link
-              href="#"
-              className="flex items-center gap-2 text-lg font-semibold text-primary"
-            >
-              <Icons.logo className="h-6 w-6" />
-              <span>AquaGuard AI</span>
-            </Link>
-            <SidebarNav />
-          </nav>
-        </SheetContent>
-      </Sheet>
-      <div className="flex w-full items-center justify-end gap-4 md:ml-auto md:gap-2 lg:gap-4">
-        <h1 className="flex-1 text-xl font-semibold">Dashboard</h1>
+      </div>
+      
+      <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
+        <h1 className="flex-1 text-xl font-semibold hidden sm:block">Dashboard</h1>
+        <div className="relative ml-auto flex-1 sm:grow-0">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search..."
+            className="w-full rounded-lg bg-secondary pl-8 sm:w-[200px] md:w-[200px] lg:w-[300px]"
+          />
+        </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="icon" className="rounded-full">
