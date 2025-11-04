@@ -24,7 +24,8 @@ export const getRealtimeData = (): ParameterData => {
   // Fluctuate values based on time to simulate daily cycles
   const hour = now.getHours();
   const minute = now.getMinutes();
-  const timeFactor = hour + minute / 60;
+  const second = now.getSeconds();
+  const timeFactor = hour + minute / 60 + second / 3600;
 
   const ph = 7.5 + Math.sin(timeFactor * (Math.PI / 12)) * 0.5; // Sin wave over 24h
   const turbidity = 2.5 + Math.cos(timeFactor * (Math.PI / 6)) * 2; // Cos wave peaking twice a day
@@ -33,8 +34,17 @@ export const getRealtimeData = (): ParameterData => {
   const waterLevel = 0.65 + Math.sin(timeFactor * (Math.PI / 8)) * 0.2; // Simulates usage
 
   // Simple trend logic
-  const prevTimeFactor = hour + (minute - 1) / 60;
+  const prevTimeFactor = hour + minute / 60 + (second - 5) / 3600;
   const prevPh = 7.5 + Math.sin(prevTimeFactor * (Math.PI / 12)) * 0.5;
+  const prevTurbidity = 2.5 + Math.cos(prevTimeFactor * (Math.PI / 6)) * 2;
+  const prevTds = 300 + Math.sin(prevTimeFactor * (Math.PI / 24)) * 50;
+  const prevTemperature = 22 + Math.cos(prevTimeFactor * (Math.PI / 12)) * 3;
+
+  const getTrend = (current: number, prev: number) => {
+    if (current > prev) return 'up';
+    if (current < prev) return 'down';
+    return 'stable';
+  }
 
   return {
     ph,
@@ -42,10 +52,10 @@ export const getRealtimeData = (): ParameterData => {
     tds,
     temperature,
     waterLevel: Math.max(0.05, Math.min(0.95, waterLevel)), // Clamp between 5% and 95%
-    phTrend: ph > prevPh ? 'up' : 'down',
-    turbidityTrend: Math.random() > 0.5 ? 'up' : 'down',
-    tdsTrend: Math.random() > 0.5 ? 'stable' : 'up',
-    temperatureTrend: Math.random() > 0.5 ? 'down' : 'stable',
+    phTrend: getTrend(ph, prevPh),
+    turbidityTrend: getTrend(turbidity, prevTurbidity),
+    tdsTrend: getTrend(tds, prevTds),
+    temperatureTrend: getTrend(temperature, prevTemperature),
   };
 };
 
