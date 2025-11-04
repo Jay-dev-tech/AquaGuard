@@ -1,0 +1,18 @@
+
+{
+  "realtime-data": {
+    "ph": 7.0,
+    "turbidity": 1.0,
+    "tds": 250,
+    "temperature": 22.5,
+    "waterLevel": 0.5,
+    "phTrend": "stable",
+    "turbidityTrend": "stable",
+    "tdsTrend": "stable",
+    "temperatureTrend": "stable"
+  },
+  "commands": {
+    "pump_status": "OFF",
+    "last_command_timestamp": 0
+  }
+}
