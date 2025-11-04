@@ -15,7 +15,6 @@ import {
   type ParameterData,
   type ChartDataPoint,
   generateInitialData,
-  writeRealtimeData, // Keep for initial setup
 } from "@/lib/data";
 import {
   Droplets,
@@ -38,7 +37,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [realtimeData, setRealtimeData] = useState<ParameterData | null>(null);
+  const [realtimeData, setRealtimeData] = useState<ParameterData>(generateInitialData());
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const isMobile = useIsMobile();
   const systemData = getSystemData();
@@ -52,10 +51,6 @@ export default function Home() {
     const unsubscribe = onValue(realtimeDataRef, (snapshot) => {
       if (snapshot.exists()) {
         setRealtimeData(snapshot.val());
-      } else {
-        // If no data exists, write initial placeholder data once.
-        // Your ESP32 will then overwrite this.
-        writeRealtimeData();
       }
     });
 
@@ -66,7 +61,6 @@ export default function Home() {
   }, []);
 
   const isSafe =
-    realtimeData &&
     realtimeData.ph >= WATER_QUALITY_THRESHOLDS.ph.min &&
     realtimeData.ph <= WATER_QUALITY_THRESHOLDS.ph.max &&
     realtimeData.turbidity <= WATER_QUALITY_THRESHOLDS.turbidity.max &&
@@ -88,57 +82,45 @@ export default function Home() {
         <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {!realtimeData ? (
-                <>
-                  <Skeleton className="h-32" />
-                  <Skeleton className="h-32" />
-                  <Skeleton className="h-32" />
-                  <Skeleton className="h-32" />
-                  <Skeleton className="h-32" />
-                </>
-              ) : (
-                <>
-                  <ParameterCard
-                    title="pH Level"
-                    value={realtimeData.ph.toFixed(1)}
-                    unit=""
-                    icon={FlaskConical}
-                    trend={realtimeData.phTrend}
-                  />
-                  <ParameterCard
-                    title="Turbidity"
-                    value={realtimeData.turbidity.toFixed(1)}
-                    unit="NTU"
-                    icon={Waves}
-                    trend={realtimeData.turbidityTrend}
-                  />
-                  <ParameterCard
-                    title="TDS"
-                    value={realtimeData.tds.toFixed(0)}
-                    unit="ppm"
-                    icon={Droplets}
-                    trend={realtimeData.tdsTrend}
-                  />
-                  <ParameterCard
-                    title="Temperature"
-                    value={realtimeData.temperature.toFixed(1)}
-                    unit="°C"
-                    icon={Thermometer}
-                    trend={realtimeData.temperatureTrend}
-                  />
-                  <QualityStatus
-                    isSafe={isSafe}
-                    icon={isSafe ? ShieldCheck : ShieldAlert}
-                  />
-                </>
-              )}
+              <ParameterCard
+                title="pH Level"
+                value={realtimeData.ph.toFixed(1)}
+                unit=""
+                icon={FlaskConical}
+                trend={realtimeData.phTrend}
+              />
+              <ParameterCard
+                title="Turbidity"
+                value={realtimeData.turbidity.toFixed(1)}
+                unit="NTU"
+                icon={Waves}
+                trend={realtimeData.turbidityTrend}
+              />
+              <ParameterCard
+                title="TDS"
+                value={realtimeData.tds.toFixed(0)}
+                unit="ppm"
+                icon={Droplets}
+                trend={realtimeData.tdsTrend}
+              />
+              <ParameterCard
+                title="Temperature"
+                value={realtimeData.temperature.toFixed(1)}
+                unit="°C"
+                icon={Thermometer}
+                trend={realtimeData.temperatureTrend}
+              />
+              <QualityStatus
+                isSafe={isSafe}
+                icon={isSafe ? ShieldCheck : ShieldAlert}
+              />
           </div>
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
             <div className="xl:col-span-2">
               <QualityChart data={chartData} />
             </div>
-            <WaterTank3D level={realtimeData?.waterLevel ?? 0} />
+            <WaterTank3D level={realtimeData.waterLevel} />
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
