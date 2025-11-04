@@ -2,17 +2,19 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { onValue, ref } from 'firebase/database';
+import { database } from '@/lib/firebase';
 import { Header } from "@/components/header";
 import { Sidebar } from "@/components/sidebar";
 import { ParameterCard } from "@/components/dashboard/parameter-card";
 import {
-  getRealtimeData,
   getChartData,
   WATER_QUALITY_THRESHOLDS,
   getSystemData,
   HistoricalData,
   type ParameterData,
   type ChartDataPoint,
+  writeRealtimeData,
 } from "@/lib/data";
 import {
   Droplets,
@@ -34,18 +36,33 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function Home() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [realtimeData, setRealtimeData] = useState<ParameterData | null>(null);
-  const chartData: ChartDataPoint[] = getChartData();
+  const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const systemData = getSystemData();
 
   useEffect(() => {
-    const data = getRealtimeData();
-    setRealtimeData(data);
+    // Set initial chart data
+    setChartData(getChartData());
+    
+    // Set up a listener to Firebase Realtime Database
+    const realtimeDataRef = ref(database, 'realtime-data');
+    const unsubscribe = onValue(realtimeDataRef, (snapshot) => {
+      if (snapshot.exists()) {
+        setRealtimeData(snapshot.val());
+      } else {
+        console.log("No data available");
+      }
+    });
 
+    // Simulate an ESP32 device sending data every 5 seconds
     const interval = setInterval(() => {
-        setRealtimeData(getRealtimeData());
-    }, 5000); // refresh every 5 seconds
+        writeRealtimeData();
+    }, 5000);
 
-    return () => clearInterval(interval);
+    // Clean up the listener and interval on component unmount
+    return () => {
+      unsubscribe();
+      clearInterval(interval);
+    };
   }, []);
 
   const isSafe = realtimeData
@@ -60,11 +77,11 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-muted/40">
+    <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <Sidebar isCollapsed={isSidebarCollapsed} />
       <div className="flex flex-1 flex-col">
         <Header toggleSidebar={toggleSidebar} />
-        <main className="flex-1 p-4 md:p-6 lg:p-8 space-y-6">
+        <main className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
             {realtimeData ? (
               <>
@@ -103,11 +120,11 @@ export default function Home() {
               </>
             ) : (
                 <>
-                    <Skeleton className="h-[125px] w-full" />
-                    <Skeleton className="h-[125px] w-full" />
-                    <Skeleton className="h-[125px] w-full" />
-                    <Skeleton className="h-[125px] w-full" />
-                    <Skeleton className="h-[125px] w-full" />
+                    <Skeleton className="h-[125px] w-full rounded-lg" />
+                    <Skeleton className="h-[125px] w-full rounded-lg" />
+                    <Skeleton className="h-[125px] w-full rounded-lg" />
+                    <Skeleton className="h-[125px] w-full rounded-lg" />
+                    <Skeleton className="h-[125px] w-full rounded-lg" />
                 </>
             )}
           </div>
@@ -136,3 +153,4 @@ export default function Home() {
     </div>
   );
 }
+

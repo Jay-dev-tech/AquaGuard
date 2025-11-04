@@ -1,4 +1,7 @@
+
 import { subHours, format } from 'date-fns';
+import { database } from './firebase';
+import { ref, set } from 'firebase/database';
 
 export type ParameterData = {
   ph: number;
@@ -19,7 +22,7 @@ export const WATER_QUALITY_THRESHOLDS = {
 };
 
 // Generates a single point of somewhat realistic data
-export const getRealtimeData = (): ParameterData => {
+const generateNewDataPoint = (): ParameterData => {
   const now = new Date();
   // Fluctuate values based on time to simulate daily cycles
   const hour = now.getHours();
@@ -57,6 +60,12 @@ export const getRealtimeData = (): ParameterData => {
     tdsTrend: getTrend(tds, prevTds),
     temperatureTrend: getTrend(temperature, prevTemperature),
   };
+};
+
+// Writes a new data point to Firebase
+export const writeRealtimeData = () => {
+    const newData = generateNewDataPoint();
+    set(ref(database, 'realtime-data'), newData);
 };
 
 export type ChartDataPoint = {
