@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Header } from '@/components/header';
 import { Sidebar } from '@/components/sidebar';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const firebaseFormSchema = z.object({
   apiKey: z.string().min(1, { message: 'API Key is required.' }),
@@ -40,6 +41,7 @@ type DeviceApiFormValues = z.infer<typeof deviceApiFormSchema>;
 
 export default function SettingsPage() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const isMobile = useIsMobile();
   const { toast } = useToast();
 
   const firebaseForm = useForm<FirebaseFormValues>({
@@ -83,14 +85,14 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-muted/40">
-      <Sidebar isCollapsed={isSidebarCollapsed} />
+    <div className="flex min-h-screen w-full bg-background/60">
+      <Sidebar isCollapsed={isSidebarCollapsed || isMobile} />
       <div className="flex flex-1 flex-col">
         <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="max-w-4xl mx-auto space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold">Settings</h1>
+            <div className='px-2'>
+                <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
                 <p className="text-muted-foreground">Manage your application and device configurations.</p>
             </div>
             <Card>
