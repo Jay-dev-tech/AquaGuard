@@ -95,13 +95,9 @@ export default function Home() {
         <main className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {loading ? (
-              <>
-                  <Skeleton className="h-[125px] w-full rounded-lg" />
-                  <Skeleton className="h-[125px] w-full rounded-lg" />
-                  <Skeleton className="h-[125px] w-full rounded-lg" />
-                  <Skeleton className="h-[125px] w-full rounded-lg" />
-                  <Skeleton className="h-[125px] w-full rounded-lg sm:col-span-2 lg:col-span-1 xl:col-span-1" />
-              </>
+              Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton key={index} className="h-[125px] w-full rounded-lg" />
+              ))
             ) : (
               <>
                 <ParameterCard
@@ -135,7 +131,6 @@ export default function Home() {
                 <QualityStatus
                   isSafe={isSafe}
                   icon={isSafe ? ShieldCheck : ShieldAlert}
-                  className="sm:col-span-2 lg:col-span-1 xl:col-span-1"
                 />
               </>
             )}
