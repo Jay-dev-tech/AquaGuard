@@ -32,14 +32,12 @@ import { WaterTank3D } from "@/components/dashboard/water-tank-3d";
 import { PredictiveMaintenanceWater } from "@/components/dashboard/predictive-maintenance-water";
 import { PredictiveMaintenanceSystem } from "@/components/dashboard/predictive-maintenance-system";
 import { SmsAlertsCard } from "@/components/dashboard/sms-alerts-card";
-import { Skeleton } from '@/components/ui/skeleton';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 export default function Home() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [realtimeData, setRealtimeData] = useState<ParameterData>(generateInitialData());
-  const [loading, setLoading] = useState(true);
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const isMobile = useIsMobile();
   const systemData = getSystemData();
@@ -57,7 +55,6 @@ export default function Home() {
         // First time run, write initial data
         writeRealtimeData();
       }
-      setLoading(false);
     });
 
     // Simulate an ESP32 device sending data every 5 seconds
@@ -94,46 +91,38 @@ export default function Home() {
         <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {loading ? (
-              Array.from({ length: 5 }).map((_, index) => (
-                <Skeleton key={index} className="h-[125px] w-full rounded-lg" />
-              ))
-            ) : (
-              <>
-                <ParameterCard
-                  title="pH Level"
-                  value={realtimeData.ph.toFixed(1)}
-                  unit=""
-                  icon={FlaskConical}
-                  trend={realtimeData.phTrend}
-                />
-                <ParameterCard
-                  title="Turbidity"
-                  value={realtimeData.turbidity.toFixed(1)}
-                  unit="NTU"
-                  icon={Waves}
-                  trend={realtimeData.turbidityTrend}
-                />
-                <ParameterCard
-                  title="TDS"
-                  value={realtimeData.tds.toFixed(0)}
-                  unit="ppm"
-                  icon={Droplets}
-                  trend={realtimeData.tdsTrend}
-                />
-                <ParameterCard
-                  title="Temperature"
-                  value={realtimeData.temperature.toFixed(1)}
-                  unit="°C"
-                  icon={Thermometer}
-                  trend={realtimeData.temperatureTrend}
-                />
-                <QualityStatus
-                  isSafe={isSafe}
-                  icon={isSafe ? ShieldCheck : ShieldAlert}
-                />
-              </>
-            )}
+              <ParameterCard
+                title="pH Level"
+                value={realtimeData.ph.toFixed(1)}
+                unit=""
+                icon={FlaskConical}
+                trend={realtimeData.phTrend}
+              />
+              <ParameterCard
+                title="Turbidity"
+                value={realtimeData.turbidity.toFixed(1)}
+                unit="NTU"
+                icon={Waves}
+                trend={realtimeData.turbidityTrend}
+              />
+              <ParameterCard
+                title="TDS"
+                value={realtimeData.tds.toFixed(0)}
+                unit="ppm"
+                icon={Droplets}
+                trend={realtimeData.tdsTrend}
+              />
+              <ParameterCard
+                title="Temperature"
+                value={realtimeData.temperature.toFixed(1)}
+                unit="°C"
+                icon={Thermometer}
+                trend={realtimeData.temperatureTrend}
+              />
+              <QualityStatus
+                isSafe={isSafe}
+                icon={isSafe ? ShieldCheck : ShieldAlert}
+              />
           </div>
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
