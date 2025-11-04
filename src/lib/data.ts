@@ -22,7 +22,7 @@ export const WATER_QUALITY_THRESHOLDS = {
 };
 
 // Generates a single point of somewhat realistic data
-const generateNewDataPoint = (): ParameterData => {
+const generateNewDataPoint = (communityId: string = 'community-1'): ParameterData => {
   const now = new Date();
   // Fluctuate values based on time to simulate daily cycles
   const hour = now.getHours();
@@ -30,17 +30,21 @@ const generateNewDataPoint = (): ParameterData => {
   const second = now.getSeconds();
   const timeFactor = hour + minute / 60 + second / 3600;
 
-  const ph = 7.5 + Math.sin(timeFactor * (Math.PI / 12)) * 0.5; // Sin wave over 24h
-  const turbidity = 2.5 + Math.cos(timeFactor * (Math.PI / 6)) * 2; // Cos wave peaking twice a day
-  const tds = 300 + Math.sin(timeFactor * (Math.PI / 24)) * 50;
+  // Add some variation per community
+  const communityOffset = communityId === 'community-2' ? 0.2 : 0;
+  const communityTdsOffset = communityId === 'community-2' ? 50 : 0;
+
+  const ph = 7.5 + Math.sin(timeFactor * (Math.PI / 12)) * 0.5 + communityOffset; // Sin wave over 24h
+  const turbidity = 2.5 + Math.cos(timeFactor * (Math.PI / 6)) * 2 - communityOffset; // Cos wave peaking twice a day
+  const tds = 300 + Math.sin(timeFactor * (Math.PI / 24)) * 50 + communityTdsOffset;
   const temperature = 22 + Math.cos(timeFactor * (Math.PI / 12)) * 3;
   const waterLevel = 0.65 + Math.sin(timeFactor * (Math.PI / 8)) * 0.2; // Simulates usage
 
   // Simple trend logic
   const prevTimeFactor = hour + minute / 60 + (second - 5) / 3600;
-  const prevPh = 7.5 + Math.sin(prevTimeFactor * (Math.PI / 12)) * 0.5;
-  const prevTurbidity = 2.5 + Math.cos(prevTimeFactor * (Math.PI / 6)) * 2;
-  const prevTds = 300 + Math.sin(prevTimeFactor * (Math.PI / 24)) * 50;
+  const prevPh = 7.5 + Math.sin(prevTimeFactor * (Math.PI / 12)) * 0.5 + communityOffset;
+  const prevTurbidity = 2.5 + Math.cos(prevTimeFactor * (Math.PI / 6)) * 2 - communityOffset;
+  const prevTds = 300 + Math.sin(prevTimeFactor * (Math.PI / 24)) * 50 + communityTdsOffset;
   const prevTemperature = 22 + Math.cos(prevTimeFactor * (Math.PI / 12)) * 3;
 
   const getTrend = (current: number, prev: number) => {
@@ -76,11 +80,6 @@ export const generateInitialData = (): ParameterData => {
     }
 }
 
-// Writes a new data point to Firebase
-export const writeRealtimeData = () => {
-    const newData = generateNewDataPoint();
-    set(ref(database, 'realtime-data'), newData);
-};
 
 export type ChartDataPoint = {
   time: string;
@@ -90,18 +89,23 @@ export type ChartDataPoint = {
 };
 
 // Generates data for the last 24 hours
-export const getChartData = (): ChartDataPoint[] => {
+export const getChartData = (communityId: string = 'community-1'): ChartDataPoint[] => {
   const data: ChartDataPoint[] = [];
   const now = new Date();
+  
+  // Add some variation per community
+  const communityOffset = communityId === 'community-2' ? 0.2 : 0;
+  const communityTdsOffset = communityId === 'community-2' ? 50 : 0;
+
   for (let i = 24; i >= 0; i--) {
     const date = subHours(now, i);
     const timeFactor = date.getHours() + date.getMinutes() / 60;
     
     data.push({
       time: format(date, 'HH:00'),
-      pH: 7.5 + Math.sin(timeFactor * (Math.PI / 12)) * 0.5 + (Math.random() - 0.5) * 0.2,
-      Turbidity: Math.max(0.2, 2.5 + Math.cos(timeFactor * (Math.PI / 6)) * 2 + (Math.random() - 0.5) * 0.5),
-      TDS: 300 + Math.sin(timeFactor * (Math.PI / 24)) * 50 + (Math.random() - 0.5) * 20,
+      pH: 7.5 + Math.sin(timeFactor * (Math.PI / 12)) * 0.5 + (Math.random() - 0.5) * 0.2 + communityOffset,
+      Turbidity: Math.max(0.2, 2.5 + Math.cos(timeFactor * (Math.PI / 6)) * 2 + (Math.random() - 0.5) * 0.5 - communityOffset),
+      TDS: 300 + Math.sin(timeFactor * (Math.PI / 24)) * 50 + (Math.random() - 0.5) * 20 + communityTdsOffset,
     });
   }
   return data;

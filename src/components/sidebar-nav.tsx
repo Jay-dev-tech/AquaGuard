@@ -11,7 +11,7 @@ import {
   Plus
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Tooltip, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { usePathname } from "next/navigation";
 import { Button } from "./ui/button";
@@ -20,33 +20,45 @@ import { Button } from "./ui/button";
 export function SidebarNav({ isCollapsed }: { isCollapsed?: boolean }) {
     const pathname = usePathname();
     const navItems = [
-        { href: "/", icon: Home, label: "Dashboard" },
+        { href: "/dashboard/community-1", icon: Home, label: "Dashboard" },
         { href: "/settings", icon: Settings, label: "Settings" },
     ];
 
-    const [isCommunityOpen, setIsCommunityOpen] = React.useState(false);
+    const [isCommunityOpen, setIsCommunityOpen] = React.useState(true);
 
     if (isCollapsed) {
         return (
             <TooltipProvider>
-                {navItems.map((item) => (
-                    <Tooltip key={item.label} delayDuration={0}>
-                        <TooltipTrigger asChild>
-                            <Link
-                                href={item.href}
-                                className={cn(
-                                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                                    isCollapsed && "justify-center",
-                                    pathname === item.href && "text-primary bg-primary/10"
-                                )}
-                            >
-                                <item.icon className="h-4 w-4" />
-                                <span className="sr-only">{item.label}</span>
-                            </Link>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">{item.label}</TooltipContent>
-                    </Tooltip>
-                ))}
+                <Tooltip delayDuration={0}>
+                    <TooltipTrigger asChild>
+                        <Link
+                            href="/dashboard/community-1"
+                            className={cn(
+                                "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary justify-center",
+                                pathname.startsWith('/dashboard') && "text-primary bg-primary/10"
+                            )}
+                        >
+                            <Home className="h-4 w-4" />
+                            <span className="sr-only">Dashboard</span>
+                        </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">Dashboard</TooltipContent>
+                </Tooltip>
+                 <Tooltip delayDuration={0}>
+                    <TooltipTrigger asChild>
+                         <Link
+                            href="/settings"
+                            className={cn(
+                                "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary justify-center",
+                                pathname === "/settings" && "text-primary bg-primary/10"
+                            )}
+                        >
+                            <Settings className="h-4 w-4" />
+                            <span className="sr-only">Settings</span>
+                        </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">Settings</TooltipContent>
+                </Tooltip>
                  <Tooltip delayDuration={0}>
                     <TooltipTrigger asChild>
                         <div
@@ -69,19 +81,26 @@ export function SidebarNav({ isCollapsed }: { isCollapsed?: boolean }) {
 
     return (
         <React.Fragment>
-            {navItems.map((item) => (
-                <Link
-                    key={item.label}
-                    href={item.href}
-                    className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                        pathname === item.href && "text-primary bg-primary/10"
-                    )}
-                >
-                    <item.icon className="h-4 w-4" />
-                    <span>{item.label}</span>
-                </Link>
-            ))}
+            <Link
+                href="/dashboard/community-1"
+                className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
+                    pathname.startsWith('/dashboard') && "text-primary bg-primary/10"
+                )}
+            >
+                <Home className="h-4 w-4" />
+                <span>Dashboard</span>
+            </Link>
+             <Link
+                href="/settings"
+                className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
+                    pathname === "/settings" && "text-primary bg-primary/10"
+                )}
+            >
+                <Settings className="h-4 w-4" />
+                <span>Settings</span>
+            </Link>
             <Collapsible open={isCommunityOpen} onOpenChange={setIsCommunityOpen}>
                 <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary [&[data-state=open]>svg]:rotate-180">
                     <div className="flex items-center gap-3">
@@ -91,11 +110,11 @@ export function SidebarNav({ isCollapsed }: { isCollapsed?: boolean }) {
                     <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-1 py-1 pl-7">
-                    <Link href="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
+                    <Link href="/dashboard/community-1" className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary", pathname === '/dashboard/community-1' && 'text-primary bg-primary/10')}>
                         <span>Community 1</span>
                     </Link>
                     <div className="flex items-center justify-between gap-1 rounded-lg pr-2 text-muted-foreground transition-all hover:text-primary">
-                        <Link href="#" className="flex flex-1 items-center gap-3 rounded-lg px-3 py-2">
+                        <Link href="/dashboard/community-2" className={cn("flex flex-1 items-center gap-3 rounded-lg px-3 py-2", pathname === '/dashboard/community-2' && 'text-primary bg-primary/10')}>
                             <span>Community 2</span>
                         </Link>
                         <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full">

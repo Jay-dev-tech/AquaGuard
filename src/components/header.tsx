@@ -37,7 +37,7 @@ export function Header({ toggleSidebar }: { toggleSidebar?: () => void }) {
           <SheetContent side="left" className="flex flex-col">
             <nav className="grid gap-2 text-base font-medium">
               <Link
-                href="#"
+                href="/"
                 className="flex items-center gap-2 text-lg font-semibold text-primary mb-4"
               >
                 <Icons.logo className="h-6 w-6" />

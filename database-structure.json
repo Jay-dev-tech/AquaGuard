@@ -1,18 +1,39 @@
 
 {
-  "realtime-data": {
-    "ph": 7.0,
-    "turbidity": 1.0,
-    "tds": 250,
-    "temperature": 22.5,
-    "waterLevel": 0.5,
-    "phTrend": "stable",
-    "turbidityTrend": "stable",
-    "tdsTrend": "stable",
-    "temperatureTrend": "stable"
-  },
-  "commands": {
-    "pump_status": "OFF",
-    "last_command_timestamp": 0
+  "communities": {
+    "community-1": {
+      "realtime-data": {
+        "ph": 7.2,
+        "turbidity": 1.5,
+        "tds": 280,
+        "temperature": 23.1,
+        "waterLevel": 0.75,
+        "phTrend": "stable",
+        "turbidityTrend": "down",
+        "tdsTrend": "stable",
+        "temperatureTrend": "up"
+      },
+      "commands": {
+        "pump_status": "OFF",
+        "last_command_timestamp": 0
+      }
+    },
+    "community-2": {
+      "realtime-data": {
+        "ph": 7.8,
+        "turbidity": 0.8,
+        "tds": 350,
+        "temperature": 21.5,
+        "waterLevel": 0.6,
+        "phTrend": "up",
+        "turbidityTrend": "stable",
+        "tdsTrend": "up",
+        "temperatureTrend": "down"
+      },
+      "commands": {
+        "pump_status": "ON",
+        "last_command_timestamp": 0
+      }
+    }
   }
 }
