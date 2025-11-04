@@ -1,27 +1,59 @@
+
+'use client';
+
 import type { FC, ElementType } from 'react';
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from '../ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useToast } from '@/hooks/use-toast';
+import { sendSmsAlert } from '@/ai/flows/send-sms-alert';
+import { useState } from 'react';
 
 interface SmsAlertsCardProps {
     icon: ElementType;
 }
 
 export const SmsAlertsCard: FC<SmsAlertsCardProps> = ({ icon: Icon }) => {
+    const { toast } = useToast();
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleSendTest = async () => {
+        setIsLoading(true);
+        try {
+            await sendSmsAlert({ body: 'This is a test alert from AquaGuard AI. Your system is online.' });
+            toast({
+                title: "Test SMS Sent",
+                description: "A test alert has been sent to the configured phone number.",
+            });
+        } catch (error) {
+            console.error("Failed to send SMS:", error);
+            toast({
+                variant: "destructive",
+                title: "Failed to send SMS",
+                description: "Could not send test alert. Check console for details.",
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     return (
         <Card>
-            <CardContent className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <Icon className="h-6 w-6 text-muted-foreground" />
-                    <div>
-                        <h3 className="font-semibold">SMS Alerts via Twilio</h3>
-                        <p className="text-sm text-muted-foreground">
-                            Monitoring system status and sending alerts every 2 hours.
-                        </p>
-                    </div>
-                </div>
-                <Badge className="bg-accent text-accent-foreground hover:bg-accent/90">
-                    Active
-                </Badge>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Icon className="h-6 w-6 text-primary" />
+                    SMS Alerts via Twilio
+                </CardTitle>
+                <CardDescription>
+                    Send real-time alerts for critical water quality events.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">
+                    Click the button to send a test message.
+                </p>
+                <Button onClick={handleSendTest} disabled={isLoading}>
+                    {isLoading ? 'Sending...' : 'Send Test SMS'}
+                </Button>
             </CardContent>
         </Card>
     );
