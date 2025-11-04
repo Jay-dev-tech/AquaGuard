@@ -98,7 +98,7 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
       scene.traverse(object => {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
-          object.material.dispose();
+          (object.material as THREE.Material).dispose();
         }
       });
     };
@@ -129,14 +129,16 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
   }, [level]);
 
   return (
-    <Card className="h-full">
+    <Card className="h-full flex flex-col">
       <CardHeader>
         <CardTitle>Tank Water Level</CardTitle>
       </CardHeader>
-      <CardContent className="h-full pb-0">
-        <div ref={mountRef} className="h-[calc(100%-4rem)] w-full rounded-lg" />
-         <div className="text-center font-bold text-2xl -mt-4">
-            {(level * 100).toFixed(0)}%
+      <CardContent className="relative flex-1">
+        <div ref={mountRef} className="absolute inset-0" />
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 px-4 py-2 rounded-lg backdrop-blur-sm">
+            <div className="text-center font-bold text-2xl">
+                {(level * 100).toFixed(0)}%
+            </div>
         </div>
       </CardContent>
     </Card>

@@ -80,9 +80,7 @@ export default function Home() {
             <div className="lg:col-span-2">
               <QualityChart data={chartData} />
             </div>
-            <div className="min-h-[300px] lg:min-h-0">
-              <WaterTank3D level={realtimeData.waterLevel} />
-            </div>
+            <WaterTank3D level={realtimeData.waterLevel} />
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
