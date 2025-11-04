@@ -15,7 +15,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Header } from '@/components/header';
 import { Sidebar } from '@/components/sidebar';
@@ -38,16 +38,18 @@ type FirebaseFormValues = z.infer<typeof firebaseFormSchema>;
 type DeviceApiFormValues = z.infer<typeof deviceApiFormSchema>;
 
 export default function SettingsPage() {
+  const { toast } = useToast();
+
   const firebaseForm = useForm<FirebaseFormValues>({
     resolver: zodResolver(firebaseFormSchema),
     defaultValues: {
-      apiKey: '',
-      authDomain: '',
-      databaseURL: '',
-      projectId: '',
-      storageBucket: '',
-      messagingSenderId: '',
-      appId: '',
+      apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || '',
+      authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || '',
+      databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL || '',
+      projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || '',
+      storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || '',
+      messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '',
+      appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '',
     },
   });
 
@@ -61,7 +63,7 @@ export default function SettingsPage() {
   function onFirebaseSubmit(data: FirebaseFormValues) {
     toast({
       title: 'Firebase Settings Saved',
-      description: 'Your Firebase configuration has been updated.',
+      description: 'Your Firebase configuration has been updated. (Note: This is a demo and does not persist changes).',
     });
     console.log(data);
   }
@@ -69,7 +71,7 @@ export default function SettingsPage() {
   function onDeviceApiSubmit(data: DeviceApiFormValues) {
     toast({
       title: 'Device API Settings Saved',
-      description: 'Your ESP32 Device API endpoint has been updated.',
+      description: 'Your ESP32 Device API endpoint has been updated. (Note: This is a demo and does not persist changes).',
     });
     console.log(data);
   }
