@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -38,6 +39,7 @@ type FirebaseFormValues = z.infer<typeof firebaseFormSchema>;
 type DeviceApiFormValues = z.infer<typeof deviceApiFormSchema>;
 
 export default function SettingsPage() {
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const { toast } = useToast();
 
   const firebaseForm = useForm<FirebaseFormValues>({
@@ -76,11 +78,15 @@ export default function SettingsPage() {
     console.log(data);
   }
 
+  const toggleSidebar = () => {
+    setIsSidebarCollapsed(!isSidebarCollapsed);
+  };
+
   return (
     <div className="flex min-h-screen w-full">
-      <Sidebar />
+      <Sidebar isCollapsed={isSidebarCollapsed} />
       <div className="flex flex-1 flex-col">
-        <Header />
+        <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <div className="space-y-6">
                 <Card>

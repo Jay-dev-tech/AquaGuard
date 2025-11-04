@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { Header } from "@/components/header";
 import { Sidebar } from "@/components/sidebar";
 import { ParameterCard } from "@/components/dashboard/parameter-card";
@@ -25,6 +28,7 @@ import { PredictiveMaintenanceSystem } from "@/components/dashboard/predictive-m
 import { SmsAlertsCard } from "@/components/dashboard/sms-alerts-card";
 
 export default function Home() {
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const realtimeData = getRealtimeData();
   const chartData = getChartData();
   const systemData = getSystemData();
@@ -34,12 +38,16 @@ export default function Home() {
     realtimeData.ph <= WATER_QUALITY_THRESHOLDS.ph.max &&
     realtimeData.turbidity <= WATER_QUALITY_THRESHOLDS.turbidity.max &&
     realtimeData.tds <= WATER_QUALITY_THRESHOLDS.tds.max;
+  
+  const toggleSidebar = () => {
+    setIsSidebarCollapsed(!isSidebarCollapsed);
+  };
 
   return (
     <div className="flex min-h-screen w-full">
-      <Sidebar />
+      <Sidebar isCollapsed={isSidebarCollapsed} />
       <div className="flex flex-1 flex-col">
-        <Header />
+        <Header toggleSidebar={toggleSidebar} />
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-5">
             <ParameterCard
