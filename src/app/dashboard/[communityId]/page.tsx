@@ -45,7 +45,8 @@ const WaterTank3D = dynamic(
 );
 
 
-export default function DashboardPage({ params: { communityId } }: { params: { communityId: string } }) {
+export default function DashboardPage({ params }: { params: { communityId: string } }) {
+  const { communityId } = params;
   const { toast } = useToast();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [realtimeData, setRealtimeData] = useState<ParameterData>(generateInitialData());
