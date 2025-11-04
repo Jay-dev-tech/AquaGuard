@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, FC } from 'react';
 import * as THREE from 'three';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 interface WaterTank3DProps {
   level: number; // 0.0 to 1.0
@@ -12,6 +12,7 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const waterMeshRef = useRef<THREE.Mesh | null>(null);
+  const animationFrameId = useRef<number>();
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -29,9 +30,9 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
     rendererRef.current = renderer;
 
     // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
     scene.add(ambientLight);
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
     directionalLight.position.set(5, 10, 7.5);
     scene.add(directionalLight);
 
@@ -42,9 +43,9 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
     const tankMaterial = new THREE.MeshStandardMaterial({
       color: 0xcccccc,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.25,
       side: THREE.DoubleSide,
-      metalness: 0.2,
+      metalness: 0.1,
       roughness: 0.1,
     });
     const tankMesh = new THREE.Mesh(tankGeometry, tankMaterial);
@@ -55,19 +56,19 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
     const waterMaterial = new THREE.MeshStandardMaterial({
       color: 0x3F51B5,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.9,
       metalness: 0.1,
       roughness: 0.2,
     });
     const waterMesh = new THREE.Mesh(waterGeometry, waterMaterial);
     waterMesh.position.y = -tankHeight / 2; // Start at bottom
+    waterMesh.scale.y = 0.001; // Start empty
     scene.add(waterMesh);
     waterMeshRef.current = waterMesh;
 
     // Animation loop
-    let frameId: number;
     const animate = () => {
-      frameId = requestAnimationFrame(animate);
+      animationFrameId.current = requestAnimationFrame(animate);
       tankMesh.rotation.y += 0.002;
       renderer.render(scene, camera);
     };
@@ -88,7 +89,7 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
 
     // Cleanup
     return () => {
-      cancelAnimationFrame(frameId);
+      if(animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
       if (mountRef.current) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
         mountRef.current.removeChild(renderer.domElement);
@@ -98,7 +99,11 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
       scene.traverse(object => {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
-          (object.material as THREE.Material).dispose();
+          if(Array.isArray(object.material)) {
+            object.material.forEach(m => m.dispose());
+          } else {
+            (object.material as THREE.Material).dispose();
+          }
         }
       });
     };
@@ -111,20 +116,30 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
       const targetScaleY = Math.max(0.001, level); // ensure it's not zero
       const targetY = -tankHeight / 2 + (tankHeight * targetScaleY) / 2;
       
-      // Simple animation
+      let levelAnimationId: number;
       const animateLevel = () => {
           if (!waterMeshRef.current) return;
           const currentScaleY = waterMeshRef.current.scale.y;
           const currentY = waterMeshRef.current.position.y;
 
-          waterMeshRef.current.scale.y += (targetScaleY - currentScaleY) * 0.1;
-          waterMeshRef.current.position.y += (targetY - currentY) * 0.1;
+          const newScaleY = THREE.MathUtils.lerp(currentScaleY, targetScaleY, 0.05);
+          const newY = THREE.MathUtils.lerp(currentY, targetY, 0.05);
+
+          waterMeshRef.current.scale.y = newScaleY;
+          waterMeshRef.current.position.y = newY;
           
-          if(Math.abs(targetScaleY - waterMeshRef.current.scale.y) > 0.001) {
-              requestAnimationFrame(animateLevel);
+          if(Math.abs(targetScaleY - newScaleY) > 0.001) {
+              levelAnimationId = requestAnimationFrame(animateLevel);
           }
       }
+      
+      // Cancel any existing animation before starting a new one
+      if (levelAnimationId) cancelAnimationFrame(levelAnimationId);
       animateLevel();
+
+      return () => {
+        if(levelAnimationId) cancelAnimationFrame(levelAnimationId);
+      }
     }
   }, [level]);
 
@@ -132,11 +147,12 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
     <Card className="h-full flex flex-col">
       <CardHeader>
         <CardTitle>Tank Water Level</CardTitle>
+        <CardDescription>Real-time 3D visualization.</CardDescription>
       </CardHeader>
-      <CardContent className="relative flex-1">
+      <CardContent className="relative flex-1 min-h-[250px]">
         <div ref={mountRef} className="absolute inset-0" />
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 px-4 py-2 rounded-lg backdrop-blur-sm">
-            <div className="text-center font-bold text-2xl">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 px-4 py-2 rounded-lg backdrop-blur-sm border shadow-sm">
+            <div className="text-center font-bold text-2xl text-primary">
                 {(level * 100).toFixed(0)}%
             </div>
         </div>
