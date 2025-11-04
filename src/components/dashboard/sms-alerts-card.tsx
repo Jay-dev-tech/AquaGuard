@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { FC, ElementType } from 'react';
@@ -19,17 +18,25 @@ export const SmsAlertsCard: FC<SmsAlertsCardProps> = ({ icon: Icon }) => {
     const handleSendTest = async () => {
         setIsLoading(true);
         try {
-            await sendSmsAlert({ body: 'This is a test alert from AquaGuard AI. Your system is online.' });
-            toast({
-                title: "Test SMS Sent",
-                description: "A test alert has been sent to the configured phone number.",
-            });
-        } catch (error) {
+            const result = await sendSmsAlert({ body: 'This is a test alert from AquaGuard AI. Your system is online.' });
+            if (result.success) {
+                toast({
+                    title: "Test SMS Sent",
+                    description: `A test alert has been sent. Message SID: ${result.messageSid}`,
+                });
+            } else {
+                 toast({
+                    variant: "destructive",
+                    title: "Failed to send SMS",
+                    description: `Could not send test alert. Reason: ${result.error}`,
+                });
+            }
+        } catch (error: any) {
             console.error("Failed to send SMS:", error);
             toast({
                 variant: "destructive",
                 title: "Failed to send SMS",
-                description: "Could not send test alert. Check console for details.",
+                description: "An unexpected error occurred. Check console for details.",
             });
         } finally {
             setIsLoading(false);
