@@ -30,7 +30,8 @@ export const PredictiveMaintenanceSystem: FC<PredictiveMaintenanceSystemProps> =
             }
         };
         getPrediction();
-    }, [systemData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return (
         <Card>

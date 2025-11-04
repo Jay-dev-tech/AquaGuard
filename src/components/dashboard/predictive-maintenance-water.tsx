@@ -31,7 +31,8 @@ export const PredictiveMaintenanceWater: FC<PredictiveMaintenanceWaterProps> = (
             }
         };
         getPrediction();
-    }, [historicalData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return (
         <Card>
