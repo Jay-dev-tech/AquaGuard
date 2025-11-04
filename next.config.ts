@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // This is to allow cross-origin requests from the development environment.
   experimental: {},
   allowedDevOrigins: [
     "https://*.cloudworkstations.dev",
