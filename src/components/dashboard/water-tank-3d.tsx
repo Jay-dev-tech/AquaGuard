@@ -16,17 +16,18 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
 
   useEffect(() => {
     if (!mountRef.current) return;
+    const currentMount = mountRef.current;
 
     // Scene setup
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(50, mountRef.current.clientWidth / mountRef.current.clientHeight, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(50, currentMount.clientWidth / currentMount.clientHeight, 0.1, 1000);
     camera.position.set(0, 1.5, 5);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
+    renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
-    mountRef.current.appendChild(renderer.domElement);
+    currentMount.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
     // Lighting
@@ -76,23 +77,22 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
 
     // Handle resize
     const handleResize = () => {
-      if (mountRef.current) {
-        const { clientWidth, clientHeight } = mountRef.current;
+      if (currentMount) {
+        const { clientWidth, clientHeight } = currentMount;
         renderer.setSize(clientWidth, clientHeight);
         camera.aspect = clientWidth / clientHeight;
         camera.updateProjectionMatrix();
       }
     };
     const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(mountRef.current);
+    resizeObserver.observe(currentMount);
 
 
     // Cleanup
     return () => {
       if(animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
-      if (mountRef.current) {
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        mountRef.current.removeChild(renderer.domElement);
+      if (currentMount) {
+        currentMount.removeChild(renderer.domElement);
         resizeObserver.disconnect();
       }
       renderer.dispose();
@@ -134,11 +134,11 @@ export const WaterTank3D: FC<WaterTank3DProps> = ({ level }) => {
       }
       
       // Cancel any existing animation before starting a new one
-      if (levelAnimationId) cancelAnimationFrame(levelAnimationId);
+      cancelAnimationFrame(levelAnimationId!);
       animateLevel();
 
       return () => {
-        if(levelAnimationId) cancelAnimationFrame(levelAnimationId);
+        cancelAnimationFrame(levelAnimationId!);
       }
     }
   }, [level]);
