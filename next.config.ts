@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -30,7 +31,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  experimental: {},
+  experimental: {
+    serverComponentsExternalPackages: ['html-to-docx'],
+  },
   allowedDevOrigins: [
     "https://*.cloudworkstations.dev",
   ],
