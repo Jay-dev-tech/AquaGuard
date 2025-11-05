@@ -1,15 +1,25 @@
 
 'use server';
 
-import { saveAs } from 'file-saver';
 import HTMLtoDOCX from 'html-to-docx';
 
-export const generateDocx = async (htmlContent: string, fileName: string) => {
-  const fileBuffer = await HTMLtoDOCX(htmlContent, undefined, {
-    table: { row: { cantSplit: true } },
-    footer: true,
-    pageNumber: true,
-  });
+export const generateDocx = async (htmlContent: string) => {
+  try {
+    const fileBuffer = await HTMLtoDOCX(htmlContent, undefined, {
+      table: { row: { cantSplit: true } },
+      footer: true,
+      pageNumber: true,
+    });
+    
+    // Instead of saving the file on the server, return it as a Base64 string
+    if(Buffer.isBuffer(fileBuffer)) {
+        return fileBuffer.toString('base64');
+    }
+    
+    return null;
 
-  saveAs(fileBuffer as Blob, `${fileName}.docx`);
+  } catch (error) {
+    console.error("Error generating DOCX:", error);
+    return null;
+  }
 };

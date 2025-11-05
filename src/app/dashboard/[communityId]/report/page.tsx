@@ -25,7 +25,9 @@ import { Download, FileText, Droplets, Thermometer, Waves, FlaskConical, BotMess
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-
+import { generateDocx } from '@/lib/report-generator';
+import { useToast } from '@/hooks/use-toast';
+import { saveAs } from 'file-saver';
 
 const ReportSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mb-8">
@@ -50,7 +52,9 @@ export default function ReportPage({ params: { communityId } }: { params: { comm
   );
   const [pumpStatus, setPumpStatus] = useState<string>('OFF');
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   const communityName = communityId.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
 
@@ -100,31 +104,47 @@ export default function ReportPage({ params: { communityId } }: { params: { comm
 
   const handleDownload = async () => {
     if (reportRef.current) {
-      const { generateDocx } = await import('@/lib/report-generator');
-      const htmlContent = `
-        <html>
-          <head>
-            <style>
-              body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; }
-              h1 { font-size: 22pt; font-weight: bold; }
-              h2 { font-size: 16pt; font-weight: bold; border-bottom: 1px solid #000; padding-bottom: 4px; margin-top: 24px; margin-bottom: 12px; }
-              table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-              th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-              th { background-color: #f2f2f2; }
-              .section-title { font-size: 14pt; font-weight: bold; margin-bottom: 8px; }
-              .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-weight: bold; color: white; }
-              .safe { background-color: #10B981; }
-              .unsafe { background-color: #EF4444; }
-              .ai-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
-              .ai-title { font-weight: bold; margin-bottom: 8px; }
-            </style>
-          </head>
-          <body>
-            ${reportRef.current.innerHTML}
-          </body>
-        </html>
-      `;
-      await generateDocx(htmlContent, `${communityName}_Water_Report_${format(new Date(), 'yyyy-MM-dd')}`);
+      setDownloading(true);
+      try {
+        const htmlContent = `
+          <html>
+            <head>
+              <style>
+                body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; }
+                h1 { font-size: 22pt; font-weight: bold; }
+                h2 { font-size: 16pt; font-weight: bold; border-bottom: 1px solid #000; padding-bottom: 4px; margin-top: 24px; margin-bottom: 12px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+                th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+                th { background-color: #f2f2f2; }
+                .section-title { font-size: 14pt; font-weight: bold; margin-bottom: 8px; }
+                .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-weight: bold; color: white; }
+                .safe { background-color: #10B981; }
+                .unsafe { background-color: #EF4444; }
+                .ai-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+                .ai-title { font-weight: bold; margin-bottom: 8px; }
+              </style>
+            </head>
+            <body>
+              ${reportRef.current.innerHTML}
+            </body>
+          </html>
+        `;
+        
+        const fileBase64 = await generateDocx(htmlContent);
+
+        if (fileBase64) {
+          const blob = new Blob([Buffer.from(fileBase64, 'base64')], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+          saveAs(blob, `${communityName}_Water_Report_${format(new Date(), 'yyyy-MM-dd')}.docx`);
+          toast({ title: 'Success', description: 'Report download started.' });
+        } else {
+          throw new Error("File generation returned empty.");
+        }
+      } catch (error) {
+        console.error("Failed to generate DOCX", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not generate report.' });
+      } finally {
+        setDownloading(false);
+      }
     }
   };
   
@@ -146,9 +166,9 @@ export default function ReportPage({ params: { communityId } }: { params: { comm
             Generated on {format(new Date(), 'PPP p')}
           </p>
         </div>
-        <Button onClick={handleDownload} disabled={loading}>
+        <Button onClick={handleDownload} disabled={loading || downloading}>
           <Download className="mr-2 h-4 w-4" />
-          Download as .DOC
+          {downloading ? 'Generating...' : 'Download as .DOCX'}
         </Button>
       </div>
       
