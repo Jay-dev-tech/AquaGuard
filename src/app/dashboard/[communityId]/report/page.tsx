@@ -25,7 +25,6 @@ import { Download, FileText, Droplets, Thermometer, Waves, FlaskConical, BotMess
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { generateDocx } from '@/lib/report-generator';
 import { useToast } from '@/hooks/use-toast';
 import { saveAs } from 'file-saver';
 
@@ -130,15 +129,22 @@ export default function ReportPage({ params: { communityId } }: { params: { comm
           </html>
         `;
         
-        const fileBase64 = await generateDocx(htmlContent);
+        const response = await fetch('/api/generate-docx', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ htmlContent }),
+        });
 
-        if (fileBase64) {
-          const blob = new Blob([Buffer.from(fileBase64, 'base64')], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-          saveAs(blob, `${communityName}_Water_Report_${format(new Date(), 'yyyy-MM-dd')}.docx`);
-          toast({ title: 'Success', description: 'Report download started.' });
-        } else {
-          throw new Error("File generation returned empty.");
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.statusText}`);
         }
+        
+        const blob = await response.blob();
+        saveAs(blob, `${communityName}_Water_Report_${format(new Date(), 'yyyy-MM-dd')}.docx`);
+        toast({ title: 'Success', description: 'Report download started.' });
+
       } catch (error) {
         console.error("Failed to generate DOCX", error);
         toast({ variant: 'destructive', title: 'Error', description: 'Could not generate report.' });

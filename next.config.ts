@@ -32,7 +32,6 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    serverComponentsExternalPackages: ['html-to-docx'],
   },
   allowedDevOrigins: [
     "https://*.cloudworkstations.dev",
