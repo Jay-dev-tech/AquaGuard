@@ -25,7 +25,7 @@ import { Download, FileText, Droplets, Thermometer, Waves, FlaskConical, BotMess
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { generateDocx } from '@/lib/report-generator';
+
 
 const ReportSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mb-8">
@@ -100,6 +100,7 @@ export default function ReportPage({ params: { communityId } }: { params: { comm
 
   const handleDownload = async () => {
     if (reportRef.current) {
+      const { generateDocx } = await import('@/lib/report-generator');
       const htmlContent = `
         <html>
           <head>
