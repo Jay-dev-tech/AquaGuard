@@ -1,6 +1,6 @@
 
 // @ts-ignore
-import HTMLtoDOCX from 'html-to-docx/dist/html-to-docx.esm.js';
+import HTMLtoDOCX from 'html-to-docx';
 import { saveAs } from 'file-saver';
 
 export const generateDocx = async (htmlContent: string, fileName: string) => {
