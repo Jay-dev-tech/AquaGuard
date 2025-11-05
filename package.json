@@ -43,6 +43,8 @@
     "embla-carousel-react": "^8.6.0",
     "firebase": "^10.12.3",
     "genkit": "^1.20.0",
+    "html-to-docx": "^1.8.0",
+    "file-saver": "^2.0.5",
     "lucide-react": "^0.475.0",
     "next": "15.3.3",
     "papaparse": "^5.4.1",
@@ -59,6 +61,8 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@types/file-saver": "^2.0.7",
+    "@types/html-to-docx": "^1.8.0",
     "@types/node": "^20",
     "@types/papaparse": "^5.3.14",
     "@types/react": "^18",
