@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -35,6 +36,11 @@ const PredictWaterIssuesOutputSchema = z.object({
       recommendations: z.array(z.string()).describe('Recommendations to prevent or mitigate the issue.'),
     })
   ).describe('List of predicted water quality issues and recommendations.'),
+  leadContaminationPrediction: z.object({
+      level: z.enum(['Low', 'Medium', 'High']).describe('The predicted level of lead contamination.'),
+      confidence: z.number().describe('Confidence level of the prediction (0-1).'),
+      explanation: z.string().describe('A brief explanation for the prediction.')
+  }).describe('Prediction of lead contamination.')
 });
 export type PredictWaterIssuesOutput = z.infer<typeof PredictWaterIssuesOutputSchema>;
 
@@ -46,7 +52,10 @@ const prompt = ai.definePrompt({
   name: 'predictWaterIssuesPrompt',
   input: {schema: PredictWaterIssuesInputSchema},
   output: {schema: PredictWaterIssuesOutputSchema},
-  prompt: `You are an expert in water quality management. Analyze the provided historical water quality data and predict potential issues such as contamination or equipment failure. Provide recommendations to prevent or mitigate these issues.
+  prompt: `You are an expert in water quality management. Your tasks are:
+1.  Analyze the provided historical water quality data to predict potential issues such as contamination or equipment failure.
+2.  Specifically evaluate the risk of lead contamination based on the given parameters (pH, turbidity, temperature, TDS). Low pH and high temperature can increase lead leaching.
+3.  Provide recommendations to prevent or mitigate these issues.
 
 Historical Data:
 {{#each historicalData}}
@@ -58,7 +67,9 @@ Weather Forecast:
 {{weatherForecast}}
 {{/if}}
 
-Respond with a JSON object with a "predictedIssues" field that lists each predicted issue, its confidence (0-1), and specific, actionable recommendations.
+Respond with a JSON object. The object must have two fields:
+- "predictedIssues": A list of general predicted issues, each with its confidence (0-1), and specific, actionable recommendations.
+- "leadContaminationPrediction": An object containing the predicted lead contamination level ('Low', 'Medium', or 'High'), the confidence (0-1), and a brief explanation for the prediction based on the data.
 `,
 });
 
