@@ -2,9 +2,12 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
-import { Inter } from 'next/font/google';
+import { Inter as FontSans } from 'next/font/google';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const fontSans = FontSans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+});
 
 export const metadata: Metadata = {
   title: 'AquaGuard AI',
@@ -19,9 +22,8 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={cn(
-        "font-sans antialiased",
-        inter.variable,
-        "min-h-screen bg-background"
+        "min-h-screen bg-background font-sans antialiased",
+        fontSans.variable
       )}>
         {children}
         <Toaster />
